@@ -1,5 +1,7 @@
 # DotsProgressIndicator Widget
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.alimuzaffar.lib/dotsprogressindicator?label=Maven%20Central)](https://central.sonatype.com/artifact/com.alimuzaffar.lib/dotsprogressindicator)
+
 An indeterminate progress indicator of bouncing dots, for Jetpack Compose and for XML layouts.
 
 ![Dots in different sizes and colors, hidden and shown again](docs/demo.gif)
@@ -12,13 +14,15 @@ An indeterminate progress indicator of bouncing dots, for Jetpack Compose and fo
 
 ## Setup
 
+Add the one that fits your app:
+
 ```kotlin
 dependencies {
-    // Jetpack Compose
-    implementation("com.alimuzaffar.lib:dotsprogressindicator-compose:2.0.0")
+    // For Jetpack Compose
+    implementation("com.alimuzaffar.lib:dotsprogressindicator-compose:2.0.1")
 
-    // XML layouts
-    implementation("com.alimuzaffar.lib:dotsprogressindicator:2.0.0")
+    // Or for XML layouts
+    implementation("com.alimuzaffar.lib:dotsprogressindicator:2.0.1")
 }
 ```
 
