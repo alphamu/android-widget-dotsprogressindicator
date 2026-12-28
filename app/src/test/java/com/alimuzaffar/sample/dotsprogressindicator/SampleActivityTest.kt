@@ -81,13 +81,13 @@ class SampleActivityTest {
         // The last of 8 dots has the last of the 4 colors.
         val pink = activity.getColor(R.color.pink)
         assertTrue((0 until dots.height).any { dots.getPixel(dots.width - 20, it) == pink })
+        assertTrue(composeDotsAreShown())
 
         tapButton()
         advance(800)
         assertEquals(View.VISIBLE, view.visibility)
         advance(400)
         assertEquals(View.GONE, view.visibility)
-        assertTrue(composeDotsAreShown())
         waitForCompose()
         assertFalse(composeDotsAreShown())
         save("hidden")
