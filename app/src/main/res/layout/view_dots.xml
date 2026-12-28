@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <com.alimuzaffar.lib.widgets.DotsProgressIndicator
+        android:id="@+id/dots_default"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <com.alimuzaffar.lib.widgets.DotsProgressIndicator
+        android:id="@+id/dots_best_fit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:dotColors="@array/dots"
+        app:dotsMode="bestFit"
+        app:dotsSpacing="24dp"
+        app:numberOfDots="5" />
+
+    <com.alimuzaffar.lib.widgets.DotsProgressIndicator
+        android:id="@+id/dots_set_size"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:dotColors="@array/dots"
+        app:dotsDiameter="20dp"
+        app:dotsMode="setSize"
+        app:dotsSpacing="2dp"
+        app:numberOfDots="8" />
+</LinearLayout>

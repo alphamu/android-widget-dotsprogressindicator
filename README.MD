@@ -1,103 +1,148 @@
-[ ![Download](https://api.bintray.com/packages/bcgdv/android/dotsprogress/images/download.svg)](https://bintray.com/bcgdv/android/dotsprogress/_latestVersion)
+# DotsProgressIndicator Widget
 
-# DotsProgressIndicator widget for Android
+An indeterminate progress indicator of bouncing dots, for Jetpack Compose and for XML layouts.
 
-This is a indeterminate progress indicator for android that shows a dots bouncing animation for the progress indicator.
+![Dots in different sizes and colors, hidden and shown again](docs/demo.gif)
 
-![Demo](https://i.giphy.com/3ohhweP8FYf0huURvG.gif)
+- As many dots as you want, in your own colors, in a set size or as large as fits.
+- Waits a moment before it shows or hides, so that it does not flicker when the work is done quickly.
+- Draws nothing while it cannot be seen, and stops completely while it is hidden or the app is in the
+  background.
+- Works on Android 6.0 (API 23) and later.
 
-## Adding it to your project
+## Setup
 
-    implementation 'com.bcgdv.asia.lib:dots:${dots_version}'
+```kotlin
+dependencies {
+    // Jetpack Compose
+    implementation("com.alimuzaffar.lib:dotsprogressindicator-compose:2.0.0")
 
-## Usage
-
-### The progress bar needs to be configured in the XML.
-
-```xml
-    <com.bcgdv.asia.lib.dots.DotsProgressIndicator
-        android:id="@+id/dotsProgressIndicatorView2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:dotsMode="bestFit"
-        app:dotsSpacing="2dp"
-        app:dotsDiameter="20dp"
-        app:dotsColors="@array/dotsColors"
-        app:numberOfDots="4"
-        app:visibilityChangeDelay="1000" />
+    // XML layouts
+    implementation("com.alimuzaffar.lib:dotsprogressindicator:2.0.0")
+}
 ```
 
-After specifying the widget in XML, it will be triggered to animate
-when the widget is visible. When the visibility is set to `HIDDEN` or `GONE`,
-the animation will be stopped.
+You do not need to `exclude` anything. The library for XML layouts only needs the Kotlin standard
+library, the one for Compose also needs Compose UI. Neither is part of these libraries, they are
+only listed as dependencies. Gradle adds a single copy of each to your app, in the newest version
+that anything in the app asks for.
 
-#### Options explained
+## Compose
 
-#### `app:dotsMode`
+```kotlin
+DotsProgressIndicator(
+    isVisible = isLoading,
+    dotCount = 4,
+    dotSize = 20.dp,
+    spacing = 2.dp,
+    colors = listOf(Color.Red, Color.Blue, Color.Green, Color.Yellow),
+)
+```
 
-If `bestFit` The size of the dots will be determined by the width of
-the widget and the number of dots.
-If `setSize` The size of the dots will be specified in the `dotsDiameter` option.
+| Parameter | | Default |
+| --- | --- | --- |
+| `isVisible` | whether to show the dots. Hidden dots take up no space | `true` |
+| `visibilityChangeDelay` | how long to wait when `isVisible` changes, in milliseconds | `1000` |
+| `dotCount` | the number of dots | `3` |
+| `dotSize` | the diameter of a dot | as large as fits in the width |
+| `spacing` | the space between two dots | `4.dp` |
+| `colors` | repeated if there are more dots | red, blue, green |
 
-Options: `bestFit|setSize` Default `bestFit`
-`app:dotsSpacing` Options: `bestFit|setSize` Default `bestFit`
+The first value of `isVisible` takes effect at once. In UI tests the dots only move while
+`mainClock.autoAdvance` is `false`, like any endless animation.
 
-#### `app:dotsSpacing`
+## XML
 
-Specifies the space between the dots. Default is 4dp.
+```xml
+<com.alimuzaffar.lib.widgets.DotsProgressIndicator
+    android:id="@+id/progress"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    app:dotColors="@array/dots"
+    app:dotsDiameter="20dp"
+    app:dotsMode="setSize"
+    app:dotsSpacing="2dp"
+    app:numberOfDots="4" />
+```
 
-#### `app:dotsDiameter`
+| Attribute | | Default |
+| --- | --- | --- |
+| `dotsMode` | `bestFit` for dots as large as fits in the width, `setSize` for dots of `dotsDiameter` | `bestFit` |
+| `dotsDiameter` | the diameter of a dot, needed for `setSize` | `0dp` |
+| `dotsSpacing` | the space between two dots | `4dp` |
+| `numberOfDots` | | `3` |
+| `dotColors` | an array of colors, repeated if there are more dots | red, blue, green |
+| `visibilityChangeDelay` | how long `setVisibility` waits, in milliseconds | `1000` |
 
-The diameter of each dot in 4dp. If `dotsMode` is set to `setSize` then
-this field is required. Default value 0dp.
+The colors are an array resource:
 
-#### `app:dotsColors`
+```xml
+<array name="dots">
+    <item>#3F51B5</item>
+    <item>@color/teal</item>
+</array>
+```
 
-An array specifying the colors of each dot. This is optional however for best
-results, it is recommended you provide colors that suit your app.
+The dots bounce whenever the view is visible, there is nothing to start or stop:
 
-You need to specify a colors array as follows:
+```kotlin
+progress.visibility = View.VISIBLE
+load { progress.visibility = View.GONE }
+```
 
-    <color name="red">#ff0000</color>
-    <color name="blue">#0000FF</color>
-    <color name="green">#00FFFF</color>
-    <color name="yellow">#FFFF00</color>
-    <color name="black">#000000</color>
-    <color name="magenta">#FF00FF</color>
+## Good to know
 
-    <array name="dotColors">
-        <item>@color/red</item>
-        <item>@color/blue</item>
-        <item>@color/green</item>
-        <item>@color/yellow</item>
-        <item>@color/black</item>
-        <item>@color/magenta</item>
-    </array>
+- `setVisibility` waits for `visibilityChangeDelay`. If it is set back before that, nothing happens.
+  Until then `getVisibility` returns the current visibility, not the one you asked for.
+  `android:visibility` in the layout takes effect at once.
+- With `wrap_content` and `bestFit` all dots together are 50dp wide. The height is that of two dots,
+  because a dot jumps as high as it is large.
+- When animations are turned off in the system settings, the dots are shown still.
+- Screen readers announce a progress bar. Set a `contentDescription` to say what is loading.
+- In right to left languages the first dot is on the right.
 
-If you specify fewer colors than dots, the colors will repeat.
+## Upgrading from 1.x
 
-### `app:numberOfDots`
+- The library is now `com.alimuzaffar.lib:dotsprogressindicator`. In layouts and imports, replace the
+  old package name of `DotsProgressIndicator` with `com.alimuzaffar.lib.widgets`.
+- The minimum is now API 23, it was 15. AppCompat is no longer needed.
+- `dotsSpacing` is the size you ask for. With `setSize` it was multiplied by the density of the
+  screen once more, so that `2dp` looked like `6dp` on many phones. Set a larger value to keep the
+  old look. The default spacing with `setSize` had the same problem.
+- `dotsSpacing` also works with `bestFit`, where it was ignored.
+- Padding is added to the size of the view if that is `wrap_content`. It used to make the dots
+  smaller, and vertical padding cut them off.
+- A fixed width with `setSize` and a fixed height are respected, with the dots in the center. The
+  view used to ignore them.
+- Fewer colors than dots are repeated, as documented. The app used to crash or show other colors.
+- Asking for the same visibility again does not start the delay again.
+- A change that is still waiting is made when the view is detached, it used to be lost. A view that
+  is not attached yet is hidden at once, and the delay for showing it starts when it is attached.
+- `setVisibility` must be called on the main thread, as for any view.
+- `setup` and `visibilityHandler` are no longer public.
+- The library no longer adds `app_name`, the array `dotColors`, colors such as `red` and other
+  resources to your app. If you used them, define them yourself.
 
-The number of dots to show in the progress indicator. Default is 3.
+## Building
 
-### `app:visibilityChangeDelay`
+`./gradlew :app:installDebug` installs the demo app, which shows the Compose and the XML version.
 
-When you set or hide the visibility of the widget, this value will wait
-for the specified number of milliseconds before triggering the change.
-This is useful when you want to make sure that the widget does not flicker or flash
-on the screen if it's being set to visible or hidden rapidly. Default value is `1000` ms.
+`./gradlew test` also saves pictures of the widgets to `build/frames` in each module.
+`./gradlew publishToMavenLocal` publishes to your machine, and
+`./gradlew publishToMavenCentral` to Maven Central, which needs
+[credentials and a signing key](https://vanniktech.github.io/gradle-maven-publish-plugin/central/).
+
+## More widgets
+
+These share a Maven group and can be used together in one app.
+
+- [AnimatedEditText](https://github.com/alphamu/AnimatedEditText): text fields that animate the text as you type.
+- [PinEntryEditText](https://github.com/alphamu/PinEntryEditText): a field for PINs and one-time codes.
+- [TickTock](https://github.com/alphamu/android-widget-ticktock): a ring that counts down or up.
+- [FanMenu](https://github.com/alphamu/android-widget-fanmenu): a menu that opens like a fan.
+- [ConnectPattern](https://github.com/alphamu/android-widget-connectpattern): dots to connect, like a lock screen pattern.
+- [FrostedBackgroundView](https://github.com/alphamu/android-frosted-background-view): views with a frosted background.
 
 ## License
 
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+Licensed under the [Apache License, Version 2.0](LICENSE).
